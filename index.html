@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Lantern: a concept operations console for coordinating wildfire and flood response. Prototype of the AI plan review flow.">
-<title>Lantern, AI plan review (prototype)</title>
+<meta name="description" content="Lantern: a concept operations console for coordinating wildfire and flood response. Prototype of the relief plan.">
+<title>Lantern, relief plan (prototype)</title>
 <meta name="claude:search" content="A desktop operations console prototype for coordinating wildfire and flood response. The coordinator reviews AI-suggested missions, sees the reasons and conflicts, and approves, edits or rejects each one while routes update on a topographic map. Dark slate interface with a light view, similar to an emergency operations or command-and-control dashboard.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="lantern.css">
 </head>
 <body>
-<a class="skip" href="#plan">Skip to the plan</a>
+<a class="skip" href="#plan">Skip to the relief plan</a>
 
 <header class="bar">
   <div class="brand">
@@ -37,16 +37,16 @@
   <nav class="side" aria-label="Views">
     <a href="#" aria-disabled="true">Overview</a>
     <a href="#" aria-disabled="true">Queue <span class="count">6</span></a>
-    <a href="#plan" aria-current="page">Plan <span class="count" id="nav-count">4</span></a>
+    <a href="#plan" aria-current="page">Relief plan <span class="count" id="nav-count">4</span></a>
     <a href="#" aria-disabled="true">Fleet</a>
     <a href="#" aria-disabled="true">Escalations</a>
     <a href="#log">Log <span class="count" id="nav-log">0</span></a>
-    <p class="side-note">Only the Plan view is built in this prototype.</p>
+    <p class="side-note">Only the relief plan is built in this prototype.</p>
   </nav>
 
   <main class="plan" id="plan" tabindex="-1">
     <div class="plan-head">
-      <h1>Suggested plan</h1>
+      <h1>Suggested relief plan</h1>
       <p class="lede">Lantern drafted these missions at 14:04 from the six open requests. Nothing is sent until you approve it.</p>
       <div class="tally" role="status" aria-live="polite">
         <span><b id="t-review">4</b> to review</span>
@@ -69,7 +69,7 @@
     <p class="foot">Concept prototype by Ashish Kumar. Province, places, assets and people are fictional; the scenario is modelled on the 2026 fire and flood season in northern Italy.</p>
   </main>
 
-  <section class="map-pane" aria-label="Map of proposed missions">
+  <section class="map-pane" aria-label="Map of the relief plan">
     <svg id="map" viewBox="0 -130 800 900" role="img" aria-labelledby="map-t">
       <title id="map-t">Valle Ròvere: fire on Monte Ferro in the north-east, flood risk along the river, and the routes of the proposed missions</title>
       <defs>

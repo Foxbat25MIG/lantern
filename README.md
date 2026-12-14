@@ -2,7 +2,7 @@
 
 A concept operations console for coordinating wildfire and flood response, for [designbyashish.com](https://designbyashish.com).
 
-**Live page:** [Prototype, AI plan review](https://foxbat25mig.github.io/lantern/)
+**Live page:** [Prototype, relief plan](https://foxbat25mig.github.io/lantern/)
 
 ## The problem
 
