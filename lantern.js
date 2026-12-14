@@ -1,162 +1,153 @@
-(() => {
+{
   const assets = {
     'HEL-2':  { name: 'Rescue helicopter', from: 'Base Aurea', status: 'ready' },
     'BUS-14': { name: 'Evacuation bus, 40 seats', from: 'Base Aurea', status: 'ready' },
-    'HEL-5':  { name: 'Heavy helicopter with bucket', from: 'Base Aurea', status: 'ready' },
-    'CAN-21': { name: 'Canadair water bomber', from: 'Airfield Luni', status: 'lent' },
-    'TRK-07': { name: 'Truck, sandbags and 2 pumps', from: 'Depot Nord', status: 'ready' },
-    'VOL-3':  { name: 'Volunteer team, 8 people', from: 'Base Aurea', status: 'ready' },
+    'HEL-5':  { name: 'Heavy helicopter with water bucket', from: 'Base Aurea', status: 'ready' },
+    'CAN-21': { name: 'Canadair water plane', from: 'Airfield Luni', status: 'lent' },
+    'TRK-07': { name: 'Truck with sandbags and 2 pumps', from: 'Depot Nord', status: 'ready' },
+    'VOL-3':  { name: 'Volunteer team of 8', from: 'Base Aurea', status: 'ready' },
     'VAN-2':  { name: 'Loudspeaker van', from: 'Base Aurea', status: 'ready' },
     'AMB-6':  { name: 'Ambulance', from: 'Base Aurea', status: 'ready' }
   };
-  const BUSY_ELSEWHERE = 5;
 
   const missions = [
     {
       id: 'm1', hazard: 'fire', priority: 'Critical',
-      title: 'Evacuate Casa Serena care home',
-      target: 'Casa Serena, request from the mayor of Valmora at 13:52',
+      short: 'Evacuate the care home', title: 'Evacuate Casa Serena care home',
+      summary: '28 residents, 9 on stretchers. The fire is 1.2 km away and moving towards them.',
+      asked: 'Asked by the mayor of Valmora at 13:52',
       uses: ['HEL-2', 'BUS-14'], eta: '14:31',
       route: 'M130 300 C260 250 420 230 560 255',
-      reasons: [
-        '28 residents, 9 of them need a stretcher',
-        'Fire front is 1.2 km away and moving south-west',
-        'HEL-2 is the closest ready helicopter; its crew has 5 h of flight time left',
-        'Road SP12 to the home is still open'
-      ]
+      reasons: ['Fire front is 1.2 km away and moving south-west', 'The helicopter is the closest one ready; its crew has 5 hours of flying left', 'Road SP12 to the home is still open']
     },
     {
       id: 'm2', hazard: 'fire', priority: 'High',
-      title: 'Water drops on the Monte Ferro fire front',
-      target: 'South-west edge of the fire, request from the fire service at 13:47',
+      short: 'Water drops on the fire', title: 'Water drops on the Monte Ferro fire front',
+      summary: 'Slow the fire on its south-west edge, which protects the care home and two villages.',
+      asked: 'Asked by the fire service at 13:47',
       uses: ['CAN-21'], eta: '14:38',
       route: 'M50 590 C200 420 450 260 640 232',
-      reasons: [
-        'Slowing the front protects Casa Serena and two villages',
-        'Wind from the north-east, 25 km/h, easing after 16:00',
-        'A Canadair drops the most water per run'
-      ],
+      reasons: ['Wind from the north-east at 25 km/h, easing after 16:00', 'A Canadair plane drops the most water per run'],
       conflict: {
-        text: 'CAN-21 is lent to Regione Sardegna until 18:00.',
+        text: 'The Canadair plane is lent to Sardinia until 18:00.',
         options: [
-          { id: 'a', label: 'Use HEL-5 instead', detail: 'Heavy helicopter, ready at Base Aurea. Smaller loads, arrives sooner.', uses: ['HEL-5'], eta: '14:24', route: 'M130 290 C300 180 480 160 620 205', note: 'Replaced CAN-21 (lent) with HEL-5' },
-          { id: 'b', label: 'Wait for CAN-21', detail: 'Back from Sardegna at 18:00. The front may reach Casa Serena first.', uses: ['CAN-21'], eta: '18:25', route: 'M50 590 C200 420 450 260 640 232', note: 'Kept CAN-21, scheduled after its return at 18:00', later: true }
+          { id: 'a', label: 'Send the heavy helicopter instead', detail: 'Ready at Base Aurea. Smaller loads, but it arrives sooner.', uses: ['HEL-5'], eta: '14:24', route: 'M130 290 C300 180 480 160 620 205', note: 'Swapped the lent Canadair for the heavy helicopter' },
+          { id: 'b', label: 'Wait for the Canadair', detail: 'Back from Sardinia at 18:00. The fire may reach the care home first.', uses: ['CAN-21'], eta: '18:25', route: 'M50 590 C200 420 450 260 640 232', note: 'Kept the Canadair, scheduled after it returns at 18:00' }
         ]
       }
     },
     {
       id: 'm3', hazard: 'flood', priority: 'High',
-      title: 'Sandbags and pumps to Borgo Ròvere',
-      target: 'Borgo Ròvere riverside, request from the municipal centre at 13:58',
+      short: 'Sandbags to Borgo Ròvere', title: 'Sandbags and pumps to Borgo Ròvere',
+      summary: '41 homes sit in the flood zone. The river is expected to peak around 18:00.',
+      asked: 'Asked by the town hall at 13:58',
       uses: ['TRK-07'], eta: '14:40',
       route: 'M470 100 C450 170 430 240 400 300 C380 340 360 360 330 380',
-      reasons: [
-        'River level at Borgo Ròvere expected to peak around 18:00',
-        '41 homes in the flood-risk zone',
-        'TRK-07 is loaded and ready at Depot Nord'
-      ],
+      reasons: ['River level expected to peak around 18:00', 'The truck is loaded and ready at Depot Nord'],
       conflict: {
-        text: 'The route crosses Ponte Vecchio, closed at 13:40.',
+        text: 'The route crosses Ponte Vecchio, which closed at 13:40.',
         options: [
-          { id: 'a', label: 'Take the west road (SP31)', detail: 'Avoids the bridge. 22 minutes longer.', uses: ['TRK-07'], eta: '15:02', route: 'M470 100 C380 110 300 180 240 260 C220 300 240 350 330 380', note: 'Rerouted via SP31 to avoid the closed bridge' }
+          { id: 'a', label: 'Take the west road', detail: 'Avoids the closed bridge. 22 minutes longer.', uses: ['TRK-07'], eta: '15:02', route: 'M470 100 C380 110 300 180 240 260 C220 300 240 350 330 380', note: 'Rerouted along the west road to avoid the closed bridge' }
         ]
       }
     },
     {
       id: 'm4', hazard: 'flood', priority: 'Medium',
-      title: 'Warn and move guests at Campeggio Le Rive',
-      target: 'Campsite at the river mouth, request from the campsite manager at 14:01',
+      short: 'Move campsite guests', title: 'Warn and move the guests at Campeggio Le Rive',
+      summary: 'About 250 guests, most of them tourists, at the river mouth. There is time for a calm move before the storm peaks.',
+      asked: 'Asked by the campsite manager at 14:01',
       uses: ['VOL-3', 'VAN-2'], eta: '14:29',
       route: 'M125 312 C130 380 170 440 220 470',
-      reasons: [
-        'About 250 guests, most of them tourists',
-        'The campsite sits in the flood-risk zone',
-        'Storm peak expected between 17:00 and 19:00, so there is time for an orderly move'
-      ]
+      reasons: ['The campsite is inside the flood-risk zone', 'Storm peak expected between 17:00 and 19:00']
     }
   ];
 
   const state = {};
-  missions.forEach(m => { state[m.id] = { status: 'proposed', fix: null, panel: null }; });
+  for (const m of missions) state[m.id] = { status: 'open', fix: null, panel: null };
   let selected = 'm1';
   let minutes = 14 * 60 + 5;
   const log = [];
-
   const $ = s => document.querySelector(s);
-  const list = $('#missions');
-  const routes = $('#routes');
-  const svgNS = 'http://www.w3.org/2000/svg';
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const time = () => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-  const plan = m => { const f = m.conflict && state[m.id].fix; return f ? { uses: f.uses, eta: f.eta, route: f.route, note: f.note } : { uses: m.uses, eta: m.eta, route: m.route }; };
-  const hasConflict = m => m.conflict && !state[m.id].fix;
+  const plan = m => { const f = state[m.id].fix; return f ? f : m; };
+  const needsFix = m => !!m.conflict && !state[m.id].fix;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function chip(code) {
-    const a = assets[code];
-    const lent = a.status === 'lent';
-    return `<li class="asset"><span class="code">${code}</span><span>${a.name}</span><span class="st ${lent ? 'lent' : 'ready'}"><i></i>${lent ? 'lent out' : 'ready'}</span></li>`;
+  function pill(m) {
+    const s = state[m.id];
+    if (s.status === 'approved') return '<span class="pill ok">Approved</span>';
+    if (s.status === 'rejected') return '<span class="pill off">Rejected</span>';
+    if (needsFix(m)) return '<span class="pill warn">Needs a fix</span>';
+    return `<span class="pill ${m.priority === 'Critical' ? 'crit' : 'plain'}">${m.priority === 'Critical' ? 'Critical' : 'Ready'}</span>`;
   }
 
-  function card(m) {
+  function renderList() {
+    $('#missions').innerHTML = missions.map(m => `
+      <li><button class="mrow ${selected === m.id ? 'sel' : ''} ${state[m.id].status}" data-id="${m.id}" aria-pressed="${selected === m.id}">
+        <i class="dot ${m.hazard}" aria-label="${m.hazard === 'fire' ? 'Fire' : 'Flood'}"></i>
+        <span class="mt"><b>${m.short}</b><span>${m.priority} priority, arrives ${plan(m).eta}</span></span>
+        ${pill(m)}
+      </button></li>`).join('');
+  }
+
+  function renderDetail() {
+    const m = missions.find(x => x.id === selected);
     const s = state[m.id];
     const p = plan(m);
-    const open = selected === m.id;
-    const cls = ['mission', m.hazard, s.status, open ? 'open' : '', hasConflict(m) && s.status === 'proposed' ? 'conflict' : ''].join(' ');
-    let body = '';
+    const uses = p.uses.map(u => `<li><span>${assets[u].name}</span><span class="from">from ${assets[u].from}${assets[u].status === 'lent' ? ', lent out' : ''}</span></li>`).join('');
+    let actions = '';
 
     if (s.status === 'approved' || s.status === 'rejected') {
-      body = `<div class="done"><p>${s.status === 'approved' ? `Approved at ${s.at}. ${p.uses.join(' and ')} ${p.uses.length > 1 ? 'are' : 'is'} on the way, arriving ${p.eta}.` : `Rejected at ${s.at}: ${esc(s.reason)}. The request is back in the queue.`}</p><button class="ghost" data-act="undo">Undo</button></div>`;
+      actions = `<div class="done ${s.status}"><p>${s.status === 'approved'
+        ? `Approved at ${s.at}. On the way, arriving ${p.eta}.`
+        : `Rejected at ${s.at}: ${esc(s.reason)}. The request goes back to the queue.`}</p><button class="pill-btn" data-act="undo">Undo</button></div>`;
     } else {
-      const conflictBox = m.conflict && !s.fix
-        ? `<div class="flag" role="note"><b>Conflict.</b> ${m.conflict.text} Choose another option before approving.</div>`
-        : s.fix ? `<div class="flag ok" role="note"><b>No conflicts.</b> ${s.fix.note}.</div>` : '';
-      const err = s.error ? `<p class="err" role="alert">${s.error}</p>` : '';
       let panel = '';
-      if (s.panel === 'edit') {
-        const opts = (m.conflict ? m.conflict.options : []);
-        panel = `<fieldset class="edit"><legend>Change this mission</legend>${opts.length ? opts.map(o => `<label class="opt"><input type="radio" name="fix-${m.id}" value="${o.id}" ${s.fix && s.fix.id === o.id ? 'checked' : ''}><span><b>${o.label}</b><span>${o.detail} Arrives ${o.eta}.</span></span></label>`).join('') : '<p class="muted">No alternative assets or routes are better than this plan right now.</p>'}<div class="row"><button class="ghost" data-act="close">Done</button></div></fieldset>`;
+      if (s.panel === 'change') {
+        const opts = m.conflict ? m.conflict.options : [];
+        panel = `<fieldset class="change"><legend>Choose a change</legend>${opts.length
+          ? opts.map(o => `<label class="opt"><input type="radio" name="fix" value="${o.id}" ${s.fix && s.fix.id === o.id ? 'checked' : ''}><span><b>${o.label}</b><span>${o.detail} Arrives ${o.eta}.</span></span></label>`).join('')
+          : '<p class="muted">There is no better option than this plan right now.</p>'}</fieldset>`;
       }
       if (s.panel === 'reject') {
-        panel = `<div class="reject"><label for="why-${m.id}">Why are you rejecting this mission?</label><textarea id="why-${m.id}" rows="2" placeholder="Fire service will cover it with their own crews">${esc(s.draft || '')}</textarea>${s.rejectError ? `<p class="err" role="alert">${s.rejectError}</p>` : ''}<div class="row"><button class="danger" data-act="confirm-reject">Reject mission</button><button class="ghost" data-act="close">Cancel</button></div></div>`;
+        panel = `<div class="reject"><label for="why">Why are you rejecting it?</label><textarea id="why" rows="2" placeholder="The fire service is covering it with their own crews">${esc(s.draft || '')}</textarea>${s.rejectError ? `<p class="err" role="alert">${s.rejectError}</p>` : ''}<div class="row"><button class="btn danger" data-act="confirm-reject">Reject mission</button><button class="pill-btn" data-act="cancel">Cancel</button></div></div>`;
       }
-      body = `
-        <ul class="assets">${p.uses.map(chip).join('')}</ul>
-        ${conflictBox}
-        <div class="why"><h3>Why Lantern suggests this</h3><ul>${m.reasons.map(r => `<li>${r}</li>`).join('')}</ul></div>
-        ${panel}${err}
+      const fixNote = needsFix(m)
+        ? `<div class="note warn"><b>Needs a fix.</b> ${m.conflict.text}</div>`
+        : s.fix ? `<div class="note ok"><b>Fixed.</b> ${s.fix.note}.</div>` : '';
+      actions = `${fixNote}${panel}${s.error ? `<p class="err" role="alert">${s.error}</p>` : ''}
         <div class="actions">
-          <button class="${hasConflict(m) ? 'ghost' : 'primary'}" data-act="approve">Approve</button>
-          <button class="${hasConflict(m) ? 'warn' : 'ghost'}" data-act="edit" aria-expanded="${s.panel === 'edit'}">Edit</button>
-          <button class="ghost" data-act="reject" aria-expanded="${s.panel === 'reject'}">Reject</button>
+          <button class="btn ${needsFix(m) ? 'quiet' : 'go'}" data-act="approve">Approve</button>
+          <button class="btn ${needsFix(m) ? 'go' : 'quiet'}" data-act="change" aria-expanded="${s.panel === 'change'}">${needsFix(m) ? 'Fix it' : 'Change'}</button>
+          <button class="btn quiet" data-act="reject" aria-expanded="${s.panel === 'reject'}">Reject</button>
         </div>`;
     }
 
-    return `<li class="${cls}" data-id="${m.id}">
-      <button class="head" data-act="select" aria-expanded="${open}">
-        <span class="haz" aria-label="${m.hazard === 'fire' ? 'Wildfire' : 'Flood'}"></span>
-        <span class="title">${m.title}</span>
-        <span class="meta"><span class="pri">${m.priority}</span><span class="eta">ETA ${p.eta}</span></span>
-        <span class="target">${m.target}</span>
-        ${m.conflict && !s.fix && s.status === 'proposed' ? '<span class="tag">Conflict</span>' : ''}
-        ${s.status !== 'proposed' ? `<span class="tag ${s.status}">${s.status === 'approved' ? 'Approved' : 'Rejected'}</span>` : ''}
-      </button>
-      <div class="body">${body}</div>
-    </li>`;
+    $('#detail-body').innerHTML = `
+      <div class="dhead"><i class="dot ${m.hazard}"></i><span>${m.priority} priority, ${m.hazard === 'fire' ? 'wildfire' : 'flood'}</span><span class="eta">Arrives <b>${p.eta}</b></span></div>
+      <h2 class="dtitle">${m.title}</h2>
+      <p class="dsum">${m.summary}</p>
+      <p class="asked">${m.asked}</p>
+      <h3>What it sends</h3>
+      <ul class="uses">${uses}</ul>
+      <details class="why"><summary>Why Lantern suggests this</summary><ul>${m.reasons.map(r => `<li>${r}</li>`).join('')}</ul></details>
+      ${actions}`;
   }
 
-  function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-
-  function drawRoutes(animateId) {
-    routes.textContent = '';
-    missions.forEach(m => {
-      const s = state[m.id];
-      if (s.status === 'rejected') return;
-      const p = plan(m);
-      const path = document.createElementNS(svgNS, 'path');
-      path.setAttribute('d', p.route);
-      path.setAttribute('class', `route ${m.hazard} ${s.status} ${selected === m.id ? 'sel' : ''} ${hasConflict(m) ? 'conflict' : ''}`);
-      routes.appendChild(path);
-      if (animateId === m.id && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  function drawRoutes(animate) {
+    const g = $('#routes');
+    g.textContent = '';
+    const order = missions.filter(m => m.id !== selected).concat(missions.filter(m => m.id === selected));
+    for (const m of order) {
+      if (state[m.id].status === 'rejected') continue;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', plan(m).route);
+      path.setAttribute('class', `route ${m.hazard} ${state[m.id].status} ${m.id === selected ? 'sel' : 'dim'} ${needsFix(m) ? 'warn' : ''}`);
+      g.appendChild(path);
+      if (animate === m.id && !reduce) {
         const len = path.getTotalLength();
         path.style.strokeDasharray = len;
         path.style.strokeDashoffset = len;
@@ -165,105 +156,99 @@
         path.style.strokeDashoffset = 0;
         path.addEventListener('transitionend', () => { path.style.strokeDasharray = ''; path.style.transition = ''; }, { once: true });
       }
-    });
+    }
   }
 
-  function counts() {
-    const vals = Object.values(state);
-    const review = vals.filter(s => s.status === 'proposed').length;
-    $('#t-review').textContent = review;
-    $('#nav-count').textContent = review;
-    $('#t-approved').textContent = vals.filter(s => s.status === 'approved').length;
-    $('#t-rejected').textContent = vals.filter(s => s.status === 'rejected').length;
+  function renderCounts() {
+    const open = missions.filter(m => state[m.id].status === 'open').length;
     let used = 0;
-    missions.forEach(m => { if (state[m.id].status === 'approved') used += plan(m).uses.filter(u => assets[u].status === 'ready').length; });
-    $('#f-ready').textContent = Object.values(assets).filter(a => a.status === 'ready').length - used;
-    $('#f-busy').textContent = BUSY_ELSEWHERE + used;
+    for (const m of missions) if (state[m.id].status === 'approved') used += plan(m).uses.filter(u => assets[u].status === 'ready').length;
+    $('#k-decide').textContent = open;
+    $('#k-ready').textContent = Object.values(assets).filter(a => a.status === 'ready').length - used;
     $('#clock').textContent = time();
-    $('#nav-log').textContent = log.length;
+    $('#task-text').innerHTML = open
+      ? `Your task: decide on <em>${open} suggested mission${open > 1 ? 's' : ''}</em>. Start with the most urgent.`
+      : 'All missions are decided. Your choices and their reasons are in the decision log.';
   }
 
   function renderLog() {
     $('#log-empty').hidden = log.length > 0;
-    $('#log-list').innerHTML = log.slice().reverse().map(e => `<li><span class="lt">${e.t}</span><div><b>${e.what}</b> ${e.title}${e.note ? `<span class="ln">${e.note}</span>` : ''}<span class="ln">Reasons shown: ${e.why}</span></div></li>`).join('');
+    $('#log-list').innerHTML = log.slice().reverse().map(e => `<li><span class="lt">${e.t}</span><div><b>${e.what}</b> ${e.title}${e.note ? `<span class="ln">${esc(e.note)}</span>` : ''}</div></li>`).join('');
   }
 
-  function render(focusSel, animateId) {
-    list.innerHTML = missions.map(card).join('');
-    drawRoutes(animateId);
-    counts();
-    renderLog();
-    if (focusSel) { const el = list.querySelector(focusSel); if (el) el.focus(); }
+  function render(focus, animate) {
+    renderList(); renderDetail(); drawRoutes(animate); renderCounts(); renderLog();
+    if (focus) { const el = document.querySelector(focus); if (el) el.focus(); }
   }
 
-  function record(what, m, extra) {
+  function record(what, m, note) {
     minutes += 1;
-    log.push({ t: time(), what, title: m.title, note: extra, why: m.reasons.slice(0, 2).join('; ') });
+    log.push({ t: time(), what, title: m.short, note });
   }
 
-  list.addEventListener('click', e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const li = btn.closest('.mission');
-    const m = missions.find(x => x.id === li.dataset.id);
-    const s = state[m.id];
-    const act = btn.dataset.act;
-    s.error = null;
+  $('#missions').addEventListener('click', e => {
+    const b = e.target.closest('.mrow');
+    if (!b) return;
+    selected = b.dataset.id;
+    render(`.mrow[data-id="${selected}"]`);
+  });
 
-    if (act === 'select') { selected = selected === m.id ? null : m.id; render(`[data-id="${m.id}"] .head`); return; }
+  $('#detail-body').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const m = missions.find(x => x.id === selected);
+    const s = state[m.id];
+    const act = b.dataset.act;
+    s.error = null;
     if (act === 'approve') {
-      if (hasConflict(m)) { s.error = 'Resolve the conflict first: choose another option under Edit.'; s.panel = 'edit'; render(`[data-id="${m.id}"] [data-act="edit"]`); return; }
+      if (needsFix(m)) { s.error = 'Fix the problem first: pick one of the options above.'; s.panel = 'change'; render('input[name="fix"]'); return; }
       s.status = 'approved'; s.panel = null;
-      record('Approved', m, plan(m).note);
+      record('Approved', m, s.fix && s.fix.note);
       s.at = time();
-      render(`[data-id="${m.id}"] [data-act="undo"]`, m.id); return;
+      render('[data-act="undo"]', m.id); return;
     }
-    if (act === 'edit') { s.panel = s.panel === 'edit' ? null : 'edit'; render(`[data-id="${m.id}"] [data-act="edit"]`); return; }
-    if (act === 'reject') { s.panel = s.panel === 'reject' ? null : 'reject'; s.rejectError = null; render(s.panel ? `#why-${m.id}` : `[data-id="${m.id}"] [data-act="reject"]`); return; }
-    if (act === 'close') { s.panel = null; render(`[data-id="${m.id}"] [data-act="approve"]`); return; }
+    if (act === 'change') { s.panel = s.panel === 'change' ? null : 'change'; render('[data-act="change"]'); return; }
+    if (act === 'reject') { s.panel = s.panel === 'reject' ? null : 'reject'; s.rejectError = null; render(s.panel ? '#why' : '[data-act="reject"]'); return; }
+    if (act === 'cancel') { s.panel = null; render('[data-act="reject"]'); return; }
     if (act === 'confirm-reject') {
       const txt = (s.draft || '').trim();
-      if (!txt) { s.rejectError = 'Enter a reason so the next shift knows why.'; render(`#why-${m.id}`); return; }
+      if (!txt) { s.rejectError = 'Write a short reason so the next shift knows why.'; render('#why'); return; }
       s.status = 'rejected'; s.reason = txt; s.panel = null;
       record('Rejected', m, `Reason: ${txt}`);
       s.at = time();
-      render(`[data-id="${m.id}"] [data-act="undo"]`); return;
+      render('[data-act="undo"]'); return;
     }
     if (act === 'undo') {
       const was = s.status;
-      s.status = 'proposed';
-      record(`Undid ${was === 'approved' ? 'approval of' : 'rejection of'}`, m);
-      render(`[data-id="${m.id}"] [data-act="approve"]`); return;
+      s.status = 'open';
+      record(was === 'approved' ? 'Undid approval:' : 'Undid rejection:', m);
+      render('[data-act="approve"]');
     }
   });
 
-  list.addEventListener('change', e => {
-    if (e.target.type !== 'radio') return;
-    const m = missions.find(x => x.id === e.target.closest('.mission').dataset.id);
+  $('#detail-body').addEventListener('change', e => {
+    if (e.target.name !== 'fix') return;
+    const m = missions.find(x => x.id === selected);
     state[m.id].fix = m.conflict.options.find(o => o.id === e.target.value);
-    state[m.id].error = null;
-    render(`input[name="fix-${m.id}"][value="${e.target.value}"]`);
+    state[m.id].panel = null;
+    render('[data-act="approve"]');
   });
 
-  list.addEventListener('input', e => {
-    if (e.target.tagName !== 'TEXTAREA') return;
-    const m = missions.find(x => x.id === e.target.closest('.mission').dataset.id);
-    state[m.id].draft = e.target.value;
-    if (state[m.id].rejectError && e.target.value.trim()) {
-      state[m.id].rejectError = null;
-      const err = e.target.parentElement.querySelector('.err');
-      if (err) err.remove();
-    }
+  $('#detail-body').addEventListener('input', e => {
+    if (e.target.id !== 'why') return;
+    const s = state[selected];
+    s.draft = e.target.value;
+    if (s.rejectError && s.draft.trim()) { s.rejectError = null; const err = e.target.parentElement.querySelector('.err'); if (err) err.remove(); }
   });
 
   const themeBtn = $('#theme');
-  function setTheme(t) {
+  const setTheme = t => {
     document.documentElement.dataset.theme = t;
-    themeBtn.textContent = t === 'dark' ? 'Light view' : 'Dark view';
+    themeBtn.textContent = t === 'light' ? 'Dark mode' : 'Light mode';
     try { localStorage.setItem('lantern-theme', t); } catch (_) {}
-  }
-  themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-  try { const t = localStorage.getItem('lantern-theme'); if (t) setTheme(t); } catch (_) {}
+  };
+  themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+  try { const t = localStorage.getItem('lantern-theme'); if (t === 'dark' || t === 'light') setTheme(t); } catch (_) {}
 
   render();
-})();
+}
