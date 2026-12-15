@@ -4,106 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Lantern: a concept operations console for coordinating wildfire and flood response. Prototype of the relief plan.">
+<meta name="description" content="Lantern: a concept control panel for coordinating wildfire and flood relief. Prototype of the relief plan, set in an exercise scenario around La Spezia.">
 <title>Lantern, relief plan (prototype)</title>
-<meta name="claude:search" content="A desktop operations console prototype for coordinating wildfire and flood response. The coordinator picks a suggested relief mission, sees what it uses and why, and approves, changes or rejects it while the route shows on a map. Light card-based dashboard with key numbers on top and a dark mode, similar to an emergency operations or fleet dispatch dashboard.">
+<meta name="claude:search" content="A desktop control panel prototype for coordinating wildfire and flood relief. A coordinator picks AI-suggested relief missions from a side list, sees each route, vehicle and reason on a live map, and approves, changes or rejects them. Mission-control layout with a top navigation bar, a left icon menu, a full map and floating panels, in light and dark modes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="lantern.css">
 </head>
 <body>
-<a class="skip" href="#missions">Skip to the missions</a>
+<div class="app">
 
-<header class="bar">
-  <div class="brand">
-    <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M6 1h6M9 1v3M4 6h10l1 12H3L4 6zM2 20h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9c1.6 1.8 1.6 4.2 0 6-1.6-1.8-1.6-4.2 0-6z" fill="var(--fire)"/></svg>
-    <span>Lantern</span>
-  </div>
-  <div class="incidents" aria-label="Active incidents">
-    <span class="inc fire"><i></i>Wildfire, Monte Ferro</span>
-    <span class="inc flood"><i></i>Storm warning, Valle Ròvere</span>
-  </div>
-  <div class="bar-right">
-    <span class="clock">Provincia di Valmora, <b id="clock">14:05</b></span>
-    <button class="pill-btn" id="theme" type="button">Dark mode</button>
-  </div>
-</header>
-
-<main class="page">
-  <section class="task" aria-live="polite">
-    <p id="task-text">Your task: decide on <em>4 suggested missions</em>. Start with the most urgent.</p>
-    <p class="task-sub">Lantern drafted them from the open requests. Nothing is sent until you approve it.</p>
-  </section>
-
-  <section class="kpis" aria-label="Situation at a glance">
-    <div class="kpi"><p>To decide</p><b id="k-decide">4</b></div>
-    <div class="kpi"><p>Ready to send</p><b id="k-ready">7</b><span>vehicles and teams</span></div>
-    <div class="kpi"><p>Fire to Casa Serena</p><b>1.2<small> km</small></b><span>moving south-west</span></div>
-    <div class="kpi"><p>River peak at Borgo Ròvere</p><b>18:00</b><span>storm warning</span></div>
-  </section>
-
-  <div class="work">
-    <div class="col">
-      <section class="card" aria-labelledby="ml-h">
-        <h2 id="ml-h">Suggested missions</h2>
-        <ul class="mlist" id="missions"></ul>
-      </section>
-      <section class="card" id="log" aria-labelledby="log-h">
-        <h2 id="log-h">Decision log</h2>
-        <p class="empty" id="log-empty">Each decision appears here with the reasons Lantern showed at that moment.</p>
-        <ol class="loglist" id="log-list"></ol>
-      </section>
+  <header class="top">
+    <div class="logo"><span class="lamp"><i class="ti ti-flame"></i></span>Lantern</div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#" aria-disabled="true"><i class="ti ti-layout-dashboard"></i>Overview</a>
+      <a href="#" class="on" aria-current="page"><i class="ti ti-route"></i>Relief plan</a>
+      <a href="#" aria-disabled="true"><i class="ti ti-truck"></i>Fleet</a>
+      <a href="#" aria-disabled="true"><i class="ti ti-alert-triangle"></i>Incidents</a>
+      <a href="#" aria-disabled="true"><i class="ti ti-file-text"></i>Reports</a>
+    </nav>
+    <div class="top-right">
+      <span class="exercise"><i class="ti ti-school"></i>Exercise scenario</span>
+      <span class="wx"><i class="ti ti-wind"></i>NE 25 km/h</span>
+      <span class="clock"><i class="ti ti-clock"></i><b id="clock">14:05</b></span>
+      <button class="ib" type="button" aria-label="Alerts, 3 new"><i class="ti ti-bell"></i><span class="badge">3</span></button>
+      <button class="ib" id="theme" type="button" aria-label="Switch to dark mode"><i class="ti ti-moon"></i></button>
+      <span class="av" title="G. Rinaldi, coordinator">GR</span>
     </div>
+  </header>
 
-    <section class="card detail" id="detail" aria-live="polite">
-      <div class="map">
-        <svg id="map" viewBox="0 20 800 620" role="img" aria-labelledby="map-t">
-          <title id="map-t">Map of Valle Ròvere: fire on Monte Ferro in the north-east, flood risk along the river, and the route of the selected mission</title>
-          <defs><pattern id="burn" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--fire)" stroke-width="1.2" opacity=".5"/></pattern></defs>
-          <rect y="-60" width="800" height="700" fill="var(--land)"/>
-          <path d="M0 520 C80 500 120 560 170 600 C185 615 195 628 200 640 L0 640Z" fill="var(--sea)"/>
-          <g class="contours" fill="none">
-            <path d="M430 40 C520 10 700 30 760 90 C800 150 780 260 700 300 C620 330 520 300 470 250 C420 200 380 90 430 40Z"/>
-            <path d="M480 70 C560 50 680 70 720 120 C750 170 730 240 670 268 C600 290 530 262 500 220 C470 180 450 100 480 70Z"/>
-            <path d="M540 100 C600 90 670 110 690 145 C705 180 690 220 650 236 C600 250 560 230 545 200 C530 170 515 115 540 100Z"/>
-            <path d="M60 120 C120 60 260 60 320 120 C360 170 330 250 260 270 C190 290 100 260 70 210 C50 175 40 145 60 120Z"/>
-            <path d="M110 140 C160 105 250 110 285 150 C305 185 285 228 240 240 C190 252 130 230 112 195 C100 172 98 152 110 140Z"/>
-            <path d="M520 470 C600 430 740 450 780 530 C800 600 720 640 620 630 C540 620 480 580 480 530 C480 500 495 485 520 470Z"/>
-          </g>
-          <path class="river" d="M630 -60 C615 -20 605 -10 600 0 C580 60 520 110 470 170 C430 220 420 270 400 310 C380 350 350 380 320 400 C280 430 250 470 200 520 C170 550 150 580 140 640"/>
-          <g class="roads" fill="none">
-            <path d="M120 300 C200 300 260 320 330 380"/>
-            <path d="M330 380 C370 340 390 320 400 300 C420 270 450 230 480 200 C520 170 560 120 600 70"/>
-            <path d="M470 90 C450 160 430 230 400 300"/>
-            <path d="M470 90 C380 110 300 180 240 260 C220 300 240 350 330 380"/>
-            <path d="M330 380 C290 420 250 450 220 470"/>
-          </g>
-          <polygon class="burned" points="560,90 650,60 735,100 745,180 700,230 640,240 600,210 575,150" fill="url(#burn)"/>
-          <path class="front" d="M575 150 C590 190 600 215 640 240 C670 238 690 232 700 230"/>
-          <ellipse class="flood" cx="330" cy="395" rx="78" ry="34" transform="rotate(-28 330 395)"/>
-          <ellipse class="flood" cx="215" cy="500" rx="58" ry="24" transform="rotate(-48 215 500)"/>
-          <g id="routes"></g>
-          <g class="places">
-            <g class="base"><rect x="110" y="290" width="20" height="20" rx="5"/><text x="140" y="290">Base Aurea</text></g>
-            <g class="base"><rect x="460" y="80" width="20" height="20" rx="5"/><text x="488" y="78">Depot Nord</text></g>
-            <g class="base"><rect x="30" y="590" width="20" height="20" rx="5"/><text x="58" y="586">Airfield Luni</text></g>
-            <g class="town"><circle cx="560" cy="255" r="7"/><text x="574" y="272">Casa Serena care home</text></g>
-            <g class="town"><circle cx="330" cy="380" r="7"/><text x="344" y="370">Borgo Ròvere</text></g>
-            <g class="town"><circle cx="220" cy="470" r="7"/><text x="234" y="466">Campeggio Le Rive</text></g>
-            <text class="peak" x="612" y="130">Monte Ferro</text>
-            <g class="closed"><path d="M392 292 L408 308 M408 292 L392 308"/><text x="414" y="296">Bridge closed</text></g>
-          </g>
-        </svg>
-        <div class="legend" aria-hidden="true"><span><i class="lg-dash"></i>Suggested route</span><span><i class="lg-solid"></i>Approved</span><span><i class="lg-fire"></i>Fire front</span><span><i class="lg-flood"></i>Flood risk</span></div>
-      </div>
-      <div id="detail-body"></div>
-    </section>
-  </div>
+  <nav class="rail" aria-label="Tools">
+    <button class="on" aria-current="true" title="Map"><i class="ti ti-map-2"></i><span>Map</span></button>
+    <button title="Requests"><i class="ti ti-inbox"></i><span>Requests</span><em>6</em></button>
+    <button title="Assets"><i class="ti ti-helicopter"></i><span>Assets</span></button>
+    <button title="Weather"><i class="ti ti-cloud-storm"></i><span>Weather</span></button>
+    <button title="Radio"><i class="ti ti-radio"></i><span>Radio</span></button>
+    <button class="bottom" title="Settings"><i class="ti ti-settings"></i><span>Settings</span></button>
+  </nav>
 
-  <p class="foot">Concept prototype by Ashish Kumar. Province, places, vehicles and people are fictional; the scenario is modelled on the 2026 fire and flood season in northern Italy.</p>
-</main>
+  <aside class="plan panel" aria-labelledby="plan-h">
+    <h1 id="plan-h">Relief plan</h1>
+    <p class="sub">Suggested by Lantern at 14:04. Nothing is sent until you approve.</p>
+    <div class="seg" role="status" aria-live="polite">
+      <span><b id="n-open">4</b>To decide</span>
+      <span><b id="n-ok">0</b>Approved</span>
+      <span><b id="n-no">0</b>Rejected</span>
+    </div>
+    <ul class="missions" id="missions"></ul>
+  </aside>
 
+  <main class="stage" aria-label="Map">
+    <div id="map"></div>
+    <div class="incidents">
+      <span class="inc fire"><i class="ti ti-flame"></i>Wildfire, hills above Riccò del Golfo</span>
+      <span class="inc flood"><i class="ti ti-droplet"></i>Flood warning, Vara and Magra rivers</span>
+    </div>
+    <div class="mapctl">
+      <button class="ib" id="zin" aria-label="Zoom in"><i class="ti ti-plus"></i></button>
+      <button class="ib" id="zout" aria-label="Zoom out"><i class="ti ti-minus"></i></button>
+      <button class="ib" id="fit" aria-label="Show the whole area"><i class="ti ti-focus-2"></i></button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><i class="ti ti-list-check"></i><div><b id="k-open">4</b><span>To decide</span></div></div>
+      <div class="kpi"><i class="ti ti-truck"></i><div><b id="k-ready">7</b><span>Ready to send</span></div></div>
+      <div class="kpi fire"><i class="ti ti-flame"></i><div><b>1.2 km</b><span>Fire distance</span></div></div>
+      <div class="kpi flood"><i class="ti ti-droplet"></i><div><b>18:00</b><span>River peak</span></div></div>
+    </div>
+    <div class="legend">
+      <span><i class="ln dash"></i>Suggested route</span>
+      <span><i class="ln solid"></i>Approved</span>
+      <span><i class="sw fire"></i>Burning area</span>
+      <span><i class="sw flood"></i>Flood risk</span>
+    </div>
+  </main>
+
+  <aside class="detail panel" aria-label="Selected mission">
+    <div class="dtabs" role="tablist">
+      <button role="tab" id="tab-m" aria-selected="true">Mission</button>
+      <button role="tab" id="tab-l" aria-selected="false">Decision log <span id="n-log">0</span></button>
+    </div>
+    <div id="detail-body"></div>
+    <div id="log-body" hidden>
+      <p class="empty" id="log-empty">Every decision appears here, with the reasons Lantern showed at that moment.</p>
+      <ol class="log" id="log-list"></ol>
+    </div>
+  </aside>
+</div>
+
+<p class="narrow">Lantern is a desktop control panel. Open it on a laptop or larger screen.</p>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="lantern.js"></script>
 </body>
 </html>
